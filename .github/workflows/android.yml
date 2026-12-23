@@ -43,18 +43,18 @@ jobs:
         working-directory: android
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Collect the APK
+      - name: Collect the APK and the browser build
         run: |
           mkdir -p builds
           cp android/app/build/outputs/apk/debug/app-debug.apk builds/RapStar.apk
-          ls -lh builds/RapStar.apk
+          cp android/app/src/main/assets/index.html builds/RapStar.html
+          ls -lh builds/RapStar.apk builds/RapStar.html
 
-      - name: Upload the APK as a workflow artifact
+      - name: Upload the files as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: RapStar-APK
-          path: builds/RapStar.apk
-          if-no-files-found: error
+          path: builds/RapStar.*
 
       - name: Publish the APK as a release asset
         uses: softprops/action-gh-release@v2
@@ -62,8 +62,10 @@ jobs:
           tag_name: apk-latest
           name: RapStar APK
           body: |
-            نسخه‌ی اندروید بازی RapStar (فایل APK). این نسخه را از بخش Releases دانلود کن.
-          files: builds/RapStar.apk
+            نسخه‌ی اندروید بازی RapStar (فایل APK) و نسخهی مرورگر در یک فایل HTML — هر دو از همین صفحه دانلود میشوند.
+          files: |
+            builds/RapStar.apk
+            builds/RapStar.html
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
